@@ -1,0 +1,8 @@
+{
+  "name": "whoop-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  "vars": { "TIME_ZONE": "Asia/Shanghai" }
+}
