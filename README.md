@@ -7,7 +7,7 @@
 - 只读，不会改你的 WHOOP。
 - 第一个连上的 WHOOP 账号会成为主人，之后别人拿到地址也连不上。
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url={{REPO_URL}})
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/serenakeyitan/whoop-mcp)
 
 ## 四步接上（约 10 分钟，在电脑上做）
 
