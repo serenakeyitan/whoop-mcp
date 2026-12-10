@@ -12,7 +12,7 @@
 ## 四步接上（约 10 分钟，在电脑上做）
 
 1. **建 WHOOP 开发者 app**
-   打开 https://developer-dashboard.whoop.com ，用 WHOOP 账号登录，新建 app：
+   打开 https://developer-dashboard.whoop.com ，用你的 WHOOP 账号登录。第一次进要同意开发者条款、建一个 Team（名字随便）。然后新建 app：
    - 名字随便起，Privacy Policy 填你自己的任意网页。
    - Scopes 全勾：read:recovery、read:cycles、read:sleep、read:workout、read:profile、read:body_measurement。
    - Redirect URL 先填 `https://example.com/callback`，第 3 步再改。
@@ -74,4 +74,4 @@ npx wrangler secret put WHOOP_CLIENT_SECRET
 
 - 这是个人自用的工具，和 WHOOP 官方没有关系。用的时候要遵守 [WHOOP 开发者条款](https://developer.whoop.com/)。
 - 数据解读不是医疗建议。
-- WHOOP 开发者 app 默认是 Sandbox，最多 10 个成员。自己用的话，只占 1 个。
+- 每个人用自己的 WHOOP 开发者 app、部署自己的一份，只连自己的 WHOOP。这样一份部署只服务一个人，碰不到 WHOOP 开发者 app 的 10 用户上限，也不需要过 WHOOP 审核。

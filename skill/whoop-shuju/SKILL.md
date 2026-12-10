@@ -19,8 +19,8 @@ description: "帮用户把他自己的 WHOOP 接到你这里，接好以后每�
 
 他愿意的话，一次只说一步，等他说“好了”再说下一步：
 
-1. **建 WHOOP 开发者 app。** 打开 https://developer-dashboard.whoop.com ，用 WHOOP 账号登录，建一个 app。名字随便起；Privacy Policy 填他自己的任意网页；Scopes 全勾上（read:recovery、read:cycles、read:sleep、read:workout、read:profile、read:body_measurement）；Redirect URL 先随便填一个 `https://example.com/callback`，第 3 步再改。建好后页面上有 Client ID 和 Client Secret。
-2. **一键部署。** 打开模板页 https://github.com/serenakeyitan/whoop-mcp ，点「Deploy to Cloudflare」，登录 Cloudflare。表单里会让他填 `WHOOP_CLIENT_ID` 和 `WHOOP_CLIENT_SECRET`，把第 1 步的两个值填进去，点部署。部署完会得到一个地址，像 `https://whoop-mcp.xxx.workers.dev`。
+1. **注册 WHOOP 开发者、建 app。** 打开 https://developer-dashboard.whoop.com ，用他平时登 WHOOP 的账号登录。第一次进要同意开发者条款、建一个 Team（名字随便），然后新建一个 app。名字随便起；Privacy Policy 填他自己的任意网页；Scopes 全勾上（read:recovery、read:cycles、read:sleep、read:workout、read:profile、read:body_measurement）；Redirect URL 先随便填一个 `https://example.com/callback`，第 3 步再改。建好后页面上有 Client ID 和 Client Secret。
+2. **一键部署。** 没有 Cloudflare 账号就先在 https://dash.cloudflare.com/sign-up 免费注册一个。打开模板页 https://github.com/serenakeyitan/whoop-mcp ，点「Deploy to Cloudflare」，登录 Cloudflare。表单里会让他填 `WHOOP_CLIENT_ID` 和 `WHOOP_CLIENT_SECRET`，把第 1 步的两个值填进去，点部署。部署完会得到一个地址，像 `https://whoop-mcp.xxx.workers.dev`。
 3. **把回调地址填回 WHOOP。** 他用浏览器打开第 2 步的地址，页面上第 2 项有一行以 `/callback` 结尾的地址。回到 WHOOP 开发者后台，编辑 app，在 Redirect URLs 里加上这一行，保存。
 4. **把地址发给你。** 同一个页面第 3 项有一行以 `/mcp` 结尾的地址，让他发给你。
 
