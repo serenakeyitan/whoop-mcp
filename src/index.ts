@@ -29,6 +29,7 @@ interface Props extends WhoopTokens {
 
 const MCP_PATH = "/mcp";
 const CALLBACK_PATH = "/callback";
+const OWNER_KEY = "owner:whoop_user_id";
 /** Shorter than WHOOP's one-hour access token, so the client refreshes (and we rotate WHOOP's) first. */
 const ACCESS_TOKEN_TTL = 45 * 60;
 
@@ -141,11 +142,27 @@ async function sha256url(input: string): Promise<string> {
   return btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+async function homePage(origin: string, env: Env): Promise<string> {
+  const secretsOk = Boolean(env.WHOOP_CLIENT_ID && env.WHOOP_CLIENT_SECRET);
+  const owner = env.ALLOWED_WHOOP_USER_ID || (await env.OAUTH_KV.get(OWNER_KEY));
+  const mark = (done: boolean) => (done ? "✅" : "⬜️");
+  return `<h1>你的 WHOOP MCP</h1>
+<div class="box"><p>${mark(secretsOk)} <strong>1. 填好 WHOOP 的 Client ID 和 Secret</strong>${secretsOk ? "" : "<br><small>还没填。到 Cloudflare 后台 → 这个 Worker → 设置 → 变量和机密，加 <code>WHOOP_CLIENT_ID</code> 和 <code>WHOOP_CLIENT_SECRET</code>。</small>"}</p>
+<p>⬜️ <strong>2. 在 WHOOP 开发者后台加回调地址</strong><br><small>打开你的 app → Edit → Redirect URLs → Add，填下面这行，保存：</small><br><code>${escape(origin)}${CALLBACK_PATH}</code></p>
+<p>${mark(Boolean(owner))} <strong>3. 让小塔连上</strong><br><small>在微信里把下面这个地址发给小塔，说「帮我连这个 WHOOP MCP」，再点它发来的授权链接：</small><br><code>${escape(origin)}${MCP_PATH}</code></p></div>
+<p><small>${owner ? "已经有 WHOOP 账号连上了，以后只有这个账号能连。" : "第一个连上的 WHOOP 账号会成为主人，之后别人连不上。"}这个地址不用保密，但不要把 Client Secret 发给任何人。</small></p>
+<p><small>小塔解读的是数据，不是医疗建议。</small></p>`;
+}
+
 const appHandler = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const oauth = env.OAUTH_PROVIDER;
     try {
+      if (url.pathname === "/authorize" && !(env.WHOOP_CLIENT_ID && env.WHOOP_CLIENT_SECRET)) {
+        return page("还没配置好", `<h1>还没配置好</h1><p>这个 WHOOP MCP 还没填 Client ID 和 Secret。打开 <a href="${escape(url.origin)}/">${escape(url.origin)}</a> 看看还差哪一步。</p>`, 503);
+      }
+
       if (url.pathname === "/authorize" && request.method === "GET") {
         const authRequest = await oauth.parseAuthRequest(request);
         const details = await oauth.describeConsent(authRequest);
@@ -179,7 +196,14 @@ const appHandler = {
         const tokens = await exchangeCode(code, `${url.origin}${CALLBACK_PATH}`, env.WHOOP_CLIENT_ID, env.WHOOP_CLIENT_SECRET);
         const profile = await new WhoopClient(tokens.accessToken).get<{ user_id: number; first_name?: string }>("/v2/user/profile/basic");
         const whoopUserId = String(profile.user_id);
-        if (env.ALLOWED_WHOOP_USER_ID && env.ALLOWED_WHOOP_USER_ID !== whoopUserId) {
+        // The first WHOOP account that connects becomes the owner; nobody else can connect afterwards.
+        // ALLOWED_WHOOP_USER_ID, when set, decides instead.
+        let owner = env.ALLOWED_WHOOP_USER_ID || (await env.OAUTH_KV.get(OWNER_KEY));
+        if (!owner) {
+          await env.OAUTH_KV.put(OWNER_KEY, whoopUserId);
+          owner = whoopUserId;
+        }
+        if (owner !== whoopUserId) {
           return page("不能连接", "<h1>这个 WHOOP 账号不能连接</h1><p>这个服务只给它的主人用。请用自己的 WHOOP 部署一个。</p>", 403);
         }
         const props: Props = { ...tokens, whoopUserId, firstName: profile.first_name };
@@ -197,7 +221,7 @@ const appHandler = {
       if (url.pathname === "/" || url.pathname === "") {
         return page(
           "WHOOP MCP",
-          `<h1>WHOOP MCP 已经部署好了 ✅</h1><p>把下面这个地址发给你的 AI 助手（比如在微信里跟小塔说「帮我连这个 MCP」），它会给你一个授权链接：</p><p><code>${escape(url.origin)}${MCP_PATH}</code></p><p><small>WHOOP 开发者后台的 Redirect URL 要加上 <code>${escape(url.origin)}${CALLBACK_PATH}</code>。</small></p>`
+          await homePage(url.origin, env)
         );
       }
       return new Response("Not found", { status: 404 });

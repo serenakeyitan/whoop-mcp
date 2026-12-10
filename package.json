@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "check": "tsc --noEmit",
-    "test": "vitest run"
+    "check": "tsc --noEmit"
   },
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "^1.4.2",
@@ -18,5 +17,22 @@
     "@cloudflare/workers-types": "^5.20261208.1",
     "typescript": "^7.0.2",
     "wrangler": "^4.172.1"
+  },
+  "description": "自己部署的 WHOOP MCP：让你的 AI 助手（比如小塔）读你自己的 WHOOP 数据",
+  "cloudflare": {
+    "bindings": {
+      "WHOOP_CLIENT_ID": {
+        "description": "WHOOP 开发者后台（[developer-dashboard.whoop.com](https://developer-dashboard.whoop.com)）你自己建的 app 的 **Client ID**"
+      },
+      "WHOOP_CLIENT_SECRET": {
+        "description": "同一个 app 的 **Client Secret**。只填在这里，不要发到聊天里"
+      },
+      "OAUTH_KV": {
+        "description": "存授权信息，自动创建，不用管"
+      },
+      "TIME_ZONE": {
+        "description": "按哪个时区切分「一天」，默认 Asia/Shanghai"
+      }
+    }
   }
 }
