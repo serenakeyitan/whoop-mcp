@@ -2,6 +2,8 @@
 
 让你的 AI 助手（比如微信里的小塔）读**你自己**的 WHOOP 数据：睡眠、恢复、HRV、strain、运动。
 
+> **用 Claude Code / Codex / Cursor 的话，让 agent 带你部署：** 在终端运行 `npx skills add serenakeyitan/whoop-mcp --skill whoop-deploy`，然后跟 agent 说「帮我部署 WHOOP MCP」。不想装也行，直接跟 agent 说：「读 https://github.com/serenakeyitan/whoop-mcp/blob/main/skills/whoop-deploy/SKILL.md ，照着帮我部署」。
+
 - 部署在你自己的 Cloudflare 账号上，免费档就够。
 - 用你自己在 WHOOP 建的开发者 app，数据不经过任何第三方服务器。
 - 只读，不会改你的 WHOOP。
